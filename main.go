@@ -6,6 +6,6 @@ import (
 )
 
 func main() {
-	handler := http.HandlerFunc(PlayerServer)
-	log.Fatal(http.ListenAndServe(":3000", handler))
+	server := &PlayerServer{}
+	log.Fatal(http.ListenAndServe(":3000", server))
 }
