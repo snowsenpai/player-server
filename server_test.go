@@ -31,10 +31,8 @@ func TestGETPlayers(t *testing.T) {
 
 		server.ServeHTTP(response, request)
 
-		got := response.Body.String()
-		want := "20"
-
-		assertResponseBody(t, got, want)
+		assertResponseStatus(t, response.Code, http.StatusOK)
+		assertResponseBody(t, response.Body.String(), "20")
 	})
 
 	t.Run("returns Floyd's score", func(t *testing.T) {
@@ -43,10 +41,17 @@ func TestGETPlayers(t *testing.T) {
 
 		server.ServeHTTP(response, request)
 
-		got := response.Body.String()
-		want := "10"
+		assertResponseStatus(t, response.Code, http.StatusOK)
+		assertResponseBody(t, response.Body.String(), "10")
+	})
+	
+	t.Run("returns 404 on missing player", func(t *testing.T) {
+		request := newGetScoreRequest("Zeus")
+		response := httptest.NewRecorder()
 
-		assertResponseBody(t, got, want)
+		server.ServeHTTP(response, request)
+
+		assertResponseStatus(t, response.Code, http.StatusNotFound)
 	})
 }
 
@@ -57,9 +62,16 @@ func newGetScoreRequest(name string) *http.Request {
 	return req
 }
 
+func assertResponseStatus(t testing.TB, got, want int) {
+	t.Helper()
+	if got != want {
+		t.Errorf("unexpected response status, got %d, want %d", got, want)
+	}
+}
+
 func assertResponseBody(t testing.TB, got, want string) {
 	t.Helper()
 	if got != want {
-		t.Errorf("response body is wrong, got %q, want %q", got, want)
+		t.Errorf("unexpected response body, got %q, want %q", got, want)
 	}
 }
